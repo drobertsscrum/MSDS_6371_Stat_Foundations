@@ -2,7 +2,9 @@
 title: 'Unit 1: Creativity Randomization Test Pvalue'
 author: "Bivin Sadler"
 date: "6/19/2020"
-output: html_document
+output:
+  pdf_document: default
+  html_document: default
 ---
 
 ```{r setup, include=FALSE}
@@ -17,8 +19,10 @@ This code loads and views the data.
 
 library(tidyverse)
 # Read in Data
-creativity <- read.table(file.choose(),header = T,sep = ","); # This reads in the data.
+#creativity <- read.table(file.choose(),header = T,sep = ","); # This reads in the data.
+#Updated code to read from the csv file directly without it having to be chosen. This reads it into the data frame creativity
 
+creativity <- read.csv(file = "/Users/dianewroberts/Documents/MSDS_6371_Stat_Foundations/Unit 1/Creativity.csv", header = TRUE, sep = ",")
 ```
 
 
@@ -30,6 +34,8 @@ This code calculates and records the difference in means: xbarIntrinsic - xbarEx
 
 xbars = creativity %>% group_by(Treatment_S) %>% summarize(mean = mean(Score))
 xbarNminusT = xbars[2,2] - xbars[1,2] # observed difference xbarIntrinsic - xbarExtrinsic = 21.16667
+print(xbars[2,2])
+print(xbars[1,2])
 xbarNminusT
 
 ```
@@ -88,7 +94,7 @@ df = data.frame(xbarDiffs = xbarDiffHolder)
 
 g = df %>% ggplot(mapping = aes(x = xbarDiffs)) + 
   geom_histogram(bins = 25, fill = "cornflowerblue", size = 0.1) +
-  ggtitle("Histogram of the Permutation Distribution of the Difference of Sample Means Scores")
+  ggtitle("Histogram - Permutation Distribution of the Difference of Sample Means")
 g
 
 
@@ -158,7 +164,7 @@ counter = 0;
 # equal under and thus that the treatment has no effect.  That is, that the result we saw for an individual would have been just as 
 #likely to have happened if he or she were in the other group / treatment."
 
-#set.seed(2)
+set.seed(2)
 
 for(i in 1:number_of_permutations)
 {
@@ -186,6 +192,61 @@ pvalue # if set.seed(2) then pvalue = .0049
 #the assumption of equal means exceed the one we observed.  If this percentage is small, then this is evidence that the observed 
 #difference does not belong in this distribution and thus that the difference is not zero and thus that the means are not equal and thus that there is a 
 #treatment effect. 
+
+# Homework assignment
+```{r}
+SMU <- c(34, 200, 23, 50, 60, 50, 0, 0, 30, 89, 0, 300, 400, 20, 10, 0)
+
+Seattle <- c(20, 10, 5, 0, 30, 50, 0, 100, 110, 0, 40, 10, 3, 0)
+
+# par(mfrow = c(1,2))
+hist(SMU)
+hist(Seattle)
+mean(SMU)
+mean(Seattle)
+
+# Compute the difference in means
+obs_diff <- mean(SMU) - mean(Seattle)
+
+obs_diff
+
+# Combine the SMU and Seattle data points
+
+all_cash <- c(SMU, Seattle)
+
+# Run the permutation test
+
+set.seed(123)
+
+perm_diffs <- numeric(10000)
+
+for(i in 1:10000){
+
+  shuffled <- sample(all_cash)
+
+  perm_SMU <- shuffled[1:length(SMU)]
+
+  perm_Seattle <- shuffled[(length(SMU)+1):length(all_cash)]
+
+  perm_diffs[i] <- mean(perm_SMU) - mean(perm_Seattle)
+}
+
+#Compute the p-value
+
+p_value <- mean(abs(perm_diffs) >= abs(obs_diff))
+
+p_value
+
+# Plot the permutation distribution
+hist(perm_diffs,
+     main = "Permutation Distribution",
+     xlab = "Difference in Means")
+
+abline(v = obs_diff, col = "red", lwd = 2)
+
+
+```
+
 
 
 
